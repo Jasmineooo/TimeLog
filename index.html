@@ -577,6 +577,62 @@ body {
   padding: 0;
 }
 
+/* 选择器按钮与弹窗列表 */
+.picker-row { display: flex; gap: 8px; }
+.picker-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.35;
+  word-break: break-word;
+}
+.picker-btn.empty { color: var(--text-tertiary); }
+.picker-btn.set { border-color: #e8c9b4; background: #fff8f2; }
+.pick-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 11px 4px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.pick-row:first-child { border-top: 0; }
+.pick-row .pr-main { flex: 1; min-width: 0; }
+.pick-row .pr-sub {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  margin-top: 3px;
+}
+.pick-row .pr-check {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  color: transparent;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.pick-row.on .pr-check {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.person-chip.more {
+  border-style: dashed;
+  color: var(--text-secondary);
+}
+
 /* 表单字段（联系人面板） */
 .sheet-field { margin-bottom: 11px; }
 .sheet-field label { display: block; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 5px; }
@@ -2117,8 +2173,10 @@ body {
           </div>
 
           <div class="form-group" id="parent-group">
-            <label for="log-parent">上级计划（选填，最多三级）</label>
-            <select id="log-parent"></select>
+            <label>上级计划（选填，最多三级）</label>
+            <div class="picker-row">
+              <button type="button" class="picker-btn" id="parent-btn" onclick="openParentPicker()">未设置（顶级计划）</button>
+            </div>
           </div>
 
           <div class="form-group">
@@ -2907,7 +2965,7 @@ function openContactSheet(id) {
 
 function refreshPeopleViews() {
   if (State.currentView === 'contacts') renderContacts();
-  else if (State.currentView === 'form') { renderParentOptions(); renderAssignerPicker(); renderAssigneePicker(); }
+  else if (State.currentView === 'form') { renderParentButton(); renderAssignerPicker(); renderAssigneePicker(); }
   else if (State.currentView === 'detail') renderDetail();
 }
 
@@ -3325,7 +3383,7 @@ function openForm(logId) {
   renderSectionSelector();
   renderBusinessSelector();
   renderTodoEditList();
-  renderParentOptions();
+  renderParentButton();
   renderAssignerPicker();
   renderAssigneePicker();
   syncStatusByDate();
@@ -3333,13 +3391,10 @@ function openForm(logId) {
   document.getElementById('page-title').textContent = logId ? '编辑记录' : '新建记录';
 }
 
-function renderParentOptions() {
-  const sel = document.getElementById('log-parent');
-  if (!sel) return;
+// 可以作为上级计划的候选：不能是自己或自己的后代，最多三级，已完成的历史记录不列
+function parentCandidates() {
   const all = Store.getLogs();
   const selfId = document.getElementById('log-id').value || null;
-
-  // 不能挂到自己或自己的后代上，否则成环
   const banned = new Set();
   if (selfId) {
     banned.add(selfId);
@@ -3362,7 +3417,6 @@ function renderParentOptions() {
     return d;
   };
 
-  // 只有 0、1 层能当父计划；已完成的历史记录不列，除非它是当前父计划或本身有子计划
   const usable = all.filter(l =>
     !banned.has(l.id) &&
     depthOfId(l) < 2 &&
@@ -3375,66 +3429,224 @@ function renderParentOptions() {
   const past = usable.filter(l => (l.date || '9999-99-99') < today)
     .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-  const LIMIT = 60;
-  const shown = upcoming.concat(past).slice(0, LIMIT);
-  // 当前父计划无论排到哪都要在列表里，否则编辑时会丢掉关联
-  if (current && !shown.some(l => l.id === current)) {
-    const cur = all.find(l => l.id === current);
-    if (cur) shown.push(cur);
-  }
+  return upcoming.concat(past).map(l => ({ log: l, depth: depthOfId(l) }));
+}
 
-  const opts = ['<option value="">（无，作为顶级计划）</option>'];
-  shown.forEach(l => {
-    const d = depthOfId(l);
-    const arrow = d ? '↳ ' : '';
-    const tail = l.status === 'done' ? '（已完成）' : (l.date ? '（' + Utils.formatDate(l.date) + '）' : '');
-    opts.push(`<option value="${l.id}">${arrow}${escapeHtml(l.task)}${tail}</option>`);
+function renderParentButton() {
+  const btn = document.getElementById('parent-btn');
+  if (!btn) return;
+  const p = State.formParentId ? logById(State.formParentId) : null;
+  if (p) {
+    btn.textContent = p.task;
+    btn.className = 'picker-btn set';
+  } else {
+    btn.textContent = '未设置（顶级计划）';
+    btn.className = 'picker-btn empty';
+  }
+}
+
+function openParentPicker() {
+  const list = parentCandidates();
+  openSheet(`
+    <h3>选择上级计划</h3>
+    <div class="sheet-field" style="margin-bottom:6px">
+      <input id="pp-search" type="search" placeholder="搜索计划内容">
+    </div>
+    <div class="sheet-scroll" id="pp-list"></div>
+    <div class="sheet-actions">
+      <button data-act="none">设为顶级（不挂上级）</button>
+    </div>`, sheet => {
+    const inp = sheet.querySelector('#pp-search');
+    const box = sheet.querySelector('#pp-list');
+
+    const paint = () => {
+      const q = inp.value.trim().toLowerCase();
+      const hits = list.filter(x => !q || String(x.log.task).toLowerCase().indexOf(q) >= 0);
+      if (!hits.length) {
+        box.innerHTML = '<div class="empty-state" style="padding:24px 0"><p>' +
+          (list.length ? '没有匹配的计划' : '还没有可选的计划') + '</p></div>';
+        return;
+      }
+      box.innerHTML = hits.slice(0, 80).map(x => {
+        const l = x.log;
+        const tail = (x.depth ? '↳ ' : '') + escapeHtml(l.task);
+        const meta = [l.date ? Utils.formatDate(l.date) : '未定日期',
+          Utils.getSectionName(l.sectionId)].filter(Boolean).join(' · ');
+        return `<div class="pick-row ${State.formParentId === l.id ? 'on' : ''}" data-pid="${l.id}">
+          <span class="pr-main">${tail}<div class="pr-sub">${escapeHtml(meta)}</div></span>
+          <span class="pr-check">✓</span>
+        </div>`;
+      }).join('') + (hits.length > 80 ? '<div class="pr-sub" style="padding:8px 4px">结果较多，继续输入可以缩小范围</div>' : '');
+
+      box.querySelectorAll('[data-pid]').forEach(row => {
+        row.onclick = () => {
+          State.formParentId = row.dataset.pid;
+          const p = logById(row.dataset.pid);
+          renderParentButton();
+          closeSheet();
+          // 挂到计划下面通常就是分解，顺手把类型切成计划
+          if (p && p.status === 'plan' && State.formStatus !== 'plan') {
+            setStatus('plan');
+            toast('已切成「计划」类型');
+          } else {
+            toast('已挂到「' + (p ? p.task : '') + '」');
+          }
+        };
+      });
+    };
+
+    inp.addEventListener('input', paint);
+    paint();
+    setTimeout(() => inp.focus(), 60);
+
+    sheet.querySelector('[data-act="none"]').onclick = () => {
+      State.formParentId = null;
+      renderParentButton();
+      closeSheet();
+    };
   });
-  if (upcoming.length + past.length > LIMIT) {
-    opts.push(`<option value="" disabled>…另有 ${upcoming.length + past.length - LIMIT} 条更早的计划未列出</option>`);
-  }
+}
 
-  sel.innerHTML = opts.join('');
-  sel.value = (State.formParentId && !banned.has(State.formParentId)) ? State.formParentId : '';
-  State.formParentId = sel.value || null;
+// 按使用频率排，常用的人排在前面
+function contactUsageMap() {
+  const map = {};
+  Store.getLogs().forEach(l => {
+    if (l.assignedBy) map[l.assignedBy] = (map[l.assignedBy] || 0) + 1;
+    (l.assignees || []).forEach(id => { map[id] = (map[id] || 0) + 1; });
+  });
+  return map;
+}
+
+function sortedContacts() {
+  const usage = contactUsageMap();
+  return Store.getContacts().slice().sort((a, b) =>
+    (usage[b.id] || 0) - (usage[a.id] || 0) ||
+    String(a.name).localeCompare(String(b.name), 'zh'));
+}
+
+function frequentContacts(limit, keep) {
+  const all = sortedContacts();
+  const top = all.slice(0, limit);
+  (keep || []).forEach(id => {
+    if (!top.some(c => c.id === id)) {
+      const c = all.find(x => x.id === id);
+      if (c) top.push(c);
+    }
+  });
+  return { top, total: all.length };
+}
+
+function openPersonPicker(mode) {
+  const isMulti = mode === 'assignee';
+  const selected = () => isMulti ? State.formAssignees : (State.formAssignedBy ? [State.formAssignedBy] : []);
+  const all = sortedContacts();
+  const usage = contactUsageMap();
+
+  openSheet(`
+    <h3>${isMulti ? '选择执行人' : '选择指派人'}</h3>
+    <div class="sheet-field" style="margin-bottom:6px">
+      <input id="per-search" type="search" placeholder="搜索姓名、部门、分组">
+    </div>
+    <div class="sheet-scroll" id="per-list"></div>
+    <div class="sheet-actions">
+      ${isMulti ? '<button class="primary" data-act="ok">完成</button>' : '<button data-act="none">不设置</button>'}
+    </div>`, sheet => {
+    const inp = sheet.querySelector('#per-search');
+    const box = sheet.querySelector('#per-list');
+
+    const paint = () => {
+      const q = inp.value.trim().toLowerCase();
+      const hits = all.filter(c => !q ||
+        [c.name, c.dept, c.empNo, (c.groups || []).join(' ')].join(' ').toLowerCase().indexOf(q) >= 0);
+      if (!hits.length) {
+        box.innerHTML = '<div class="empty-state" style="padding:24px 0"><p>没有匹配的联系人</p></div>';
+        return;
+      }
+      const sel = selected();
+      box.innerHTML = hits.map(c => {
+        const meta = [c.dept, (c.groups || []).join('、'),
+          usage[c.id] ? '用过 ' + usage[c.id] + ' 次' : ''].filter(Boolean).join(' · ');
+        return `<div class="pick-row ${sel.indexOf(c.id) >= 0 ? 'on' : ''}" data-cid="${c.id}">
+          <span class="pr-main">${escapeHtml(c.name)}<div class="pr-sub">${escapeHtml(meta)}</div></span>
+          <span class="pr-check">✓</span>
+        </div>`;
+      }).join('');
+
+      box.querySelectorAll('[data-cid]').forEach(row => {
+        row.onclick = () => {
+          const id = row.dataset.cid;
+          if (!isMulti) {
+            State.formAssignedBy = id;
+            renderAssignerPicker();
+            closeSheet();
+            return;
+          }
+          const i = State.formAssignees.indexOf(id);
+          if (i >= 0) State.formAssignees.splice(i, 1);
+          else State.formAssignees.push(id);
+          row.classList.toggle('on');
+          renderAssigneePicker();
+        };
+      });
+    };
+
+    inp.addEventListener('input', paint);
+    paint();
+    setTimeout(() => inp.focus(), 60);
+
+    sheet.querySelectorAll('[data-act]').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.act === 'none') State.formAssignedBy = null;
+        closeSheet();
+        renderAssignerPicker();
+        renderAssigneePicker();
+      };
+    });
+  });
 }
 
 function renderAssignerPicker() {
   const box = document.getElementById('assigner-picker');
   if (!box) return;
-  const list = Store.getContacts().slice()
-    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh'));
-  if (!list.length) {
+  const { top, total } = frequentContacts(5, State.formAssignedBy ? [State.formAssignedBy] : []);
+  if (!total) {
     box.innerHTML = '<span class="picker-empty">还没有联系人，点右上角「+ 新联系人」添加</span>';
     return;
   }
-  box.innerHTML = list.map(c =>
+  box.innerHTML = top.map(c =>
     `<button type="button" class="person-chip ${State.formAssignedBy === c.id ? 'on' : ''}" data-pid="${c.id}">${escapeHtml(c.name)}</button>`
-  ).join('');
+  ).join('') + (total > top.length
+    ? `<button type="button" class="person-chip more" data-more="1">全部 ${total} 人</button>`
+    : '');
+
   box.querySelectorAll('[data-pid]').forEach(b => {
     b.onclick = () => {
       State.formAssignedBy = State.formAssignedBy === b.dataset.pid ? null : b.dataset.pid;
       renderAssignerPicker();
     };
   });
+  const more = box.querySelector('[data-more]');
+  if (more) more.onclick = () => openPersonPicker('assigner');
 }
 
 function renderAssigneePicker() {
   const box = document.getElementById('assignee-picker');
   if (!box) return;
   const gbox = document.getElementById('assignee-groups');
-  const list = Store.getContacts().slice()
-    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh'));
+  const { top, total } = frequentContacts(5, State.formAssignees);
 
-  if (!list.length) {
+  if (!total) {
     box.innerHTML = '<span class="picker-empty">还没有联系人，点右上角「+ 新联系人」添加</span>';
     if (gbox) gbox.innerHTML = '';
     return;
   }
 
-  box.innerHTML = list.map(c =>
+  box.innerHTML = top.map(c =>
     `<button type="button" class="person-chip ${State.formAssignees.indexOf(c.id) >= 0 ? 'on' : ''}" data-pid="${c.id}">${escapeHtml(c.name)}</button>`
-  ).join('');
+  ).join('') + (total > top.length
+    ? `<button type="button" class="person-chip more" data-more="1">全部 ${total} 人</button>`
+    : '');
+
   box.querySelectorAll('[data-pid]').forEach(b => {
     b.onclick = () => {
       const id = b.dataset.pid;
@@ -3444,6 +3656,8 @@ function renderAssigneePicker() {
       renderAssigneePicker();
     };
   });
+  const more = box.querySelector('[data-more]');
+  if (more) more.onclick = () => openPersonPicker('assignee');
 
   if (gbox) {
     const groups = allGroups();
@@ -4854,17 +5068,7 @@ function bindEvents() {
     const card = e.target.closest('[data-cid]');
     if (card) openContactSheet(card.dataset.cid);
   });
-  document.getElementById('log-parent').addEventListener('change', e=>{
-    State.formParentId = e.target.value || null;
-    // 挂到计划下面，通常就是"分解"，顺手把类型切成计划
-    if (State.formParentId && State.formStatus !== 'plan') {
-      const p = logById(State.formParentId);
-      if (p && p.status === 'plan') {
-        setStatus('plan');
-        toast('已切成「计划」类型');
-      }
-    }
-  });
+
   document.getElementById('header-action').addEventListener('click',()=>{
     State.searchMode = !State.searchMode;
     document.getElementById('today-search-bar').style.display = State.searchMode ? '' : 'none';
