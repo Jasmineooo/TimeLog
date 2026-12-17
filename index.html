@@ -448,6 +448,286 @@ body {
 @keyframes sheetFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sheetUp { from { transform: translateY(18px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 
+/* ---------- 联系人 ---------- */
+.contact-toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+.contact-toolbar input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+}
+.btn-sm-primary {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.group-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.group-chip {
+  padding: 5px 11px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+.group-chip.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.contact-list { display: flex; flex-direction: column; gap: 9px; }
+.contact-card {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  padding: 12px 14px;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+.contact-avatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  background: #f0e6e8;
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.contact-main { flex: 1; min-width: 0; }
+.contact-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.contact-name .sex { font-size: 11px; color: var(--text-tertiary); font-weight: 400; }
+.contact-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.contact-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.tag-mini {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: #f2f2f6;
+  color: var(--text-secondary);
+}
+.tag-mini.lead { background: #fff1e6; color: #c96a00; }
+.contact-edit {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.contact-edit svg { width: 15px; height: 15px; }
+
+/* 表单里的人选 */
+.people-picker { display: flex; flex-wrap: wrap; gap: 7px; min-height: 34px; }
+.person-chip {
+  padding: 6px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+}
+.person-chip.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+.picker-empty { font-size: 13px; color: var(--text-tertiary); line-height: 34px; }
+.group-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.group-quick button {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+}
+.mini-link {
+  font-size: 12.5px;
+  color: var(--primary);
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+/* 表单字段（联系人面板） */
+.sheet-field { margin-bottom: 11px; }
+.sheet-field label { display: block; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 5px; }
+.sheet-field input, .sheet-field select, .sheet-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+}
+.sheet-field input:focus, .sheet-field select:focus, .sheet-field textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+.sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
+.sheet-actions button {
+  flex: 1;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+}
+.sheet-actions button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+.sheet-actions button.danger { color: var(--danger); border-color: #ffd1ce; background: #fff5f4; }
+.sheet-scroll { max-height: 62vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* ---------- 计划层级 ---------- */
+.log-card.depth-1 { margin-left: 16px; }
+.log-card.depth-2 { margin-left: 32px; }
+.log-card.depth-1::before,
+.log-card.depth-2::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 26px;
+  width: 8px;
+  height: 1px;
+  background: var(--border);
+}
+.task-link { cursor: pointer; }
+.task-link:active { opacity: 0.65; }
+.kid-badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+.kid-badge.all-done { background: #eaf7ee; color: #1f8a3d; }
+.people-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.people-line .pl {
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: #f2f2f6;
+}
+
+/* ---------- 详情页 ---------- */
+.detail-title {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+.detail-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.detail-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  margin-bottom: 11px;
+}
+.detail-card h4 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.drow {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.drow:first-of-type { border-top: 0; }
+.drow .dk { flex: 0 0 76px; color: var(--text-secondary); font-size: 13px; }
+.drow .dv { flex: 1; min-width: 0; word-break: break-word; }
+.rel-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+}
+.rel-item:first-child { border-top: 0; }
+.rel-item .rt { flex: 1; min-width: 0; }
+.rel-item .rs {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+.rel-item .rd {
+  flex: 0 0 auto;
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--text-secondary);
+}
+.rel-item.done .rt { color: var(--text-secondary); text-decoration: line-through; }
+.detail-actions { display: flex; gap: 8px; margin-top: 4px; }
+.detail-actions button {
+  flex: 1;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+}
+.detail-actions button.primary {
+  background: #eaf7ee;
+  border-color: #c9ebd3;
+  color: #1f8a3d;
+  font-weight: 600;
+}
+
 /* Empty state */
 .empty-state {
   display: flex;
@@ -1836,6 +2116,25 @@ body {
             <input type="text" id="log-task" placeholder="简要描述做了什么/要做什么" required maxlength="100">
           </div>
 
+          <div class="form-group" id="parent-group">
+            <label for="log-parent">上级计划（选填，最多三级）</label>
+            <select id="log-parent"></select>
+          </div>
+
+          <div class="form-group">
+            <div class="row-between">
+              <label>指派人（谁交给我的）</label>
+              <button type="button" class="mini-link" onclick="openContactSheet(null)">+ 新联系人</button>
+            </div>
+            <div class="people-picker" id="assigner-picker"></div>
+          </div>
+
+          <div class="form-group">
+            <label>执行人（选填，可多选）</label>
+            <div class="people-picker" id="assignee-picker"></div>
+            <div class="group-quick" id="assignee-groups"></div>
+          </div>
+
           <div class="form-group" id="duration-group">
             <label for="log-duration">耗时（半小时为单位）</label>
             <div class="duration-picker">
@@ -1977,6 +2276,21 @@ body {
       </section>
 
       <!-- Settings view -->
+      <!-- Contacts view -->
+      <section id="view-contacts" class="view">
+        <div class="contact-toolbar">
+          <input type="search" id="contact-search" placeholder="搜索姓名、部门、分组">
+          <button class="btn-sm-primary" onclick="openContactSheet(null)">新增</button>
+        </div>
+        <div class="group-chips" id="contact-groups"></div>
+        <div class="contact-list" id="contact-list"></div>
+      </section>
+
+      <!-- Plan detail view -->
+      <section id="view-detail" class="view">
+        <div id="detail-body"></div>
+      </section>
+
       <section id="view-settings" class="view">
         <div class="settings-group">
           <h3 class="group-title">业务板块管理</h3>
@@ -2061,6 +2375,10 @@ body {
         <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>
         <span>统计</span>
       </button>
+      <button class="nav-item" data-view="contacts">
+        <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        <span>联系人</span>
+      </button>
       <button class="nav-item" data-view="settings">
         <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94 0 .31.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
         <span>设置</span>
@@ -2133,7 +2451,7 @@ body {
 
   <script>
 // ============= Constants =============
-const STORAGE_KEYS = { sections: 'worklog_sections', logs: 'worklog_logs', version: 'worklog_version' };
+const STORAGE_KEYS = { sections: 'worklog_sections', logs: 'worklog_logs', contacts: 'worklog_contacts', version: 'worklog_version' };
 
 const DEFAULT_COLORS = ['#cf0a2c','#ff9500','#ffcc00','#34c759','#00c7be','#007aff','#5856d6','#af52de','#ff2d55','#8e8e93'];
 
@@ -2242,6 +2560,9 @@ const Store = {
         if (!l.status) { l.status = 'done'; changed = true; }
         if (!l.todos) { l.todos = []; changed = true; }
         if (l.planBucket === undefined) { l.planBucket = null; changed = true; }
+        if (l.parentId === undefined) { l.parentId = null; changed = true; }
+        if (l.assignedBy === undefined) { l.assignedBy = null; changed = true; }
+        if (!Array.isArray(l.assignees)) { l.assignees = []; changed = true; }
       });
       if (changed) this.saveLogs(logs);
       return logs;
@@ -2255,7 +2576,38 @@ const Store = {
   saveLogs(logs) {
     if (!DataGuard.canWrite(STORAGE_KEYS.logs)) return;
     localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(logs));
+    this._rev++;
   },
+  _rev: 0,
+  _revContacts: 0,
+  getContacts() {
+    const read = DataGuard.read(STORAGE_KEYS.contacts);
+    if (!read.ok) return [];
+    if (!read.value) return [];
+    if (!Array.isArray(read.value)) {
+      DataGuard.markBroken(STORAGE_KEYS.contacts, read.raw);
+      return [];
+    }
+    const list = read.value;
+    let changed = false;
+    list.forEach(c => {
+      if (!Array.isArray(c.groups)) { c.groups = []; changed = true; }
+    });
+    if (changed) this.saveContacts(list);
+    return list;
+  },
+  saveContacts(list) {
+    if (!DataGuard.canWrite(STORAGE_KEYS.contacts)) return;
+    localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(list));
+    this._revContacts++;
+  },
+  addContact(c) { const list = this.getContacts(); list.push(c); this.saveContacts(list); },
+  updateContact(id, updates) {
+    const list = this.getContacts();
+    const i = list.findIndex(c => c.id === id);
+    if (i >= 0) { list[i] = { ...list[i], ...updates }; this.saveContacts(list); }
+  },
+  deleteContact(id) { this.saveContacts(this.getContacts().filter(c => c.id !== id)); },
   addLog(log) { const logs = this.getLogs(); logs.push(log); this.saveLogs(logs); },
   updateLog(id, updates) {
     const logs = this.getLogs();
@@ -2331,6 +2683,9 @@ const State = {
   formStatus: 'done',
   formBucket: '',
   formTodos: [],
+  formParentId: null,
+  formAssignedBy: null,
+  formAssignees: [],
   calYear: new Date().getFullYear(),
   calMonth: new Date().getMonth(),
   calSelectedDate: null,
@@ -2341,7 +2696,11 @@ const State = {
   editingSectionId: null,
   editingBusinesses: [],
   selectedColor: DEFAULT_COLORS[0],
-  searchMode: false
+  searchMode: false,
+  detailLogId: null,
+  detailFrom: 'today',
+  contactFilter: '',
+  contactGroup: ''
 };
 
 // ============= Toast =============
@@ -2361,9 +2720,9 @@ const Views = {
     document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
     document.getElementById('view-'+view).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.view===view));
-    const titles = { today:'今日', form:'记录', calendar:'日历', memo:'备忘', stats:'统计', settings:'设置' };
+    const titles = { today:'今日', form:'记录', calendar:'日历', memo:'备忘', contacts:'联系人', detail:'计划详情', stats:'统计', settings:'设置' };
     document.getElementById('page-title').textContent = titles[view] || '工作日志';
-    const backViews = ['form'];
+    const backViews = ['form','detail'];
     document.getElementById('back-btn').classList.toggle('hidden', !backViews.includes(view));
     // Header search action (history search) only on today
     document.getElementById('header-action').classList.toggle('hidden', view !== 'today');
@@ -2373,10 +2732,382 @@ const Views = {
     if (view==='today') renderToday();
     if (view==='calendar') renderCalendar();
     if (view==='memo') renderMemo();
+    if (view==='contacts') renderContacts();
+    if (view==='detail') renderDetail();
     if (view==='stats') renderStats();
     if (view==='settings') renderSettings();
   }
 };
+
+// ============= 联系人 =============
+// 卡片渲染会反复查姓名和子计划，按存储版本做一层缓存，避免每次都解析整份 JSON
+let _nameCache = { rev: -1, map: {} };
+let _kidsCache = { rev: -1, map: {} };
+
+function contactById(id) { return Store.getContacts().find(c => c.id === id) || null; }
+
+function contactName(id) {
+  if (_nameCache.rev !== Store._revContacts) {
+    const map = {};
+    Store.getContacts().forEach(c => { map[c.id] = c.name; });
+    _nameCache = { rev: Store._revContacts, map };
+  }
+  return _nameCache.map[id] || '';
+}
+
+function allGroups() {
+  const out = [];
+  Store.getContacts().forEach(c => (c.groups || []).forEach(g => {
+    if (g && out.indexOf(g) < 0) out.push(g);
+  }));
+  return out;
+}
+
+function setContactGroup(g) {
+  State.contactGroup = g;
+  renderContacts();
+}
+
+function renderContacts() {
+  const list = Store.getContacts();
+  const q = String(State.contactFilter || '').trim().toLowerCase();
+  const g = State.contactGroup || '';
+  const groups = allGroups();
+
+  const groupsEl = document.getElementById('contact-groups');
+  if (!groups.length) {
+    groupsEl.innerHTML = '';
+  } else {
+    groupsEl.innerHTML = `<button class="group-chip ${g === '' ? 'on' : ''}" data-g="">全部 ${list.length}</button>` +
+      groups.map(x => {
+        const n = list.filter(c => (c.groups || []).indexOf(x) >= 0).length;
+        return `<button class="group-chip ${g === x ? 'on' : ''}" data-g="${escapeHtml(x)}">${escapeHtml(x)} <span style="opacity:.55">${n}</span></button>`;
+      }).join('');
+  }
+
+  const box = document.getElementById('contact-list');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>还没有联系人，点右上角「新增」添加</p></div>';
+    return;
+  }
+
+  const shown = list.filter(c => {
+    if (g && (c.groups || []).indexOf(g) < 0) return false;
+    if (!q) return true;
+    return [c.name, c.dept, c.empNo, c.phone, c.note, (c.groups || []).join(' ')]
+      .join(' ').toLowerCase().indexOf(q) >= 0;
+  }).sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh'));
+
+  if (!shown.length) {
+    box.innerHTML = '<div class="empty-state"><p>没有匹配的联系人</p></div>';
+    return;
+  }
+
+  box.innerHTML = shown.map(c => {
+    const meta = [c.dept, c.empNo ? '工号 ' + c.empNo : '', c.phone].filter(Boolean).join(' · ');
+    const tags = (c.groups || []).map(x =>
+      `<span class="tag-mini ${/领导|上级|老板|主管/.test(x) ? 'lead' : ''}">${escapeHtml(x)}</span>`).join('');
+    return `<div class="contact-card" data-cid="${c.id}">
+      <div class="contact-avatar">${escapeHtml(String(c.name || '?').trim().slice(0, 1))}</div>
+      <div class="contact-main">
+        <div class="contact-name">${escapeHtml(c.name)}${c.gender ? `<span class="sex">${c.gender === 'female' ? '女' : '男'}</span>` : ''}</div>
+        ${meta ? `<div class="contact-sub">${escapeHtml(meta)}</div>` : ''}
+        ${tags ? `<div class="contact-tags">${tags}</div>` : ''}
+      </div>
+      <button class="contact-edit" data-edit="${c.id}" aria-label="编辑">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function openContactSheet(id) {
+  const c = id ? contactById(id) : null;
+  const cur = (c && c.groups) || [];
+  const groups = allGroups();
+  const v = x => escapeHtml(x || '');
+
+  openSheet(`
+    <h3>${c ? '编辑联系人' : '新增联系人'}</h3>
+    <div class="sheet-sub">姓名必填，其他都可以留空</div>
+    <div class="sheet-scroll">
+      <div class="sheet-field"><label>姓名 *</label><input id="ct-name" maxlength="20" value="${v(c && c.name)}" placeholder="如：张伟"></div>
+      <div class="sheet-field"><label>性别</label>
+        <select id="ct-sex">
+          <option value="">未填写</option>
+          <option value="male"${c && c.gender === 'male' ? ' selected' : ''}>男</option>
+          <option value="female"${c && c.gender === 'female' ? ' selected' : ''}>女</option>
+        </select>
+      </div>
+      <div class="sheet-field"><label>部门</label><input id="ct-dept" maxlength="30" value="${v(c && c.dept)}" placeholder="如：技术部"></div>
+      <div class="sheet-field"><label>工号</label><input id="ct-empno" maxlength="20" value="${v(c && c.empNo)}"></div>
+      <div class="sheet-field"><label>手机号</label><input id="ct-phone" type="tel" maxlength="20" value="${v(c && c.phone)}"></div>
+      <div class="sheet-field"><label>分组（用顿号或逗号分隔，可多个）</label>
+        <input id="ct-groups" value="${v(cur.join('、'))}" placeholder="如：下属、项目组">
+        ${groups.length ? `<div class="group-quick">${groups.map(g =>
+          `<button type="button" data-g="${escapeHtml(g)}">${escapeHtml(g)}</button>`).join('')}</div>` : ''}
+      </div>
+      <div class="sheet-field"><label>备注</label><textarea id="ct-note" rows="2" maxlength="200">${v(c && c.note)}</textarea></div>
+    </div>
+    <div class="sheet-actions">
+      ${c ? '<button class="danger" data-act="del">删除</button>' : ''}
+      <button class="primary" data-act="save">保存</button>
+    </div>`, sheet => {
+    sheet.querySelectorAll('.group-quick [data-g]').forEach(b => {
+      b.onclick = () => {
+        const inp = sheet.querySelector('#ct-groups');
+        const cur2 = inp.value.split(/[、,，;；\s]+/).map(s => s.trim()).filter(Boolean);
+        if (cur2.indexOf(b.dataset.g) < 0) cur2.push(b.dataset.g);
+        inp.value = cur2.join('、');
+      };
+    });
+    sheet.querySelectorAll('[data-act]').forEach(b => {
+      b.onclick = () => {
+        const act = b.dataset.act;
+        if (act === 'del') {
+          if (!confirm('删除联系人「' + c.name + '」？已有计划里的关联会一并清除。')) return;
+          Store.deleteContact(c.id);
+          const logs = Store.getLogs();
+          let touched = false;
+          logs.forEach(l => {
+            if (l.assignedBy === c.id) { l.assignedBy = null; touched = true; }
+            if (Array.isArray(l.assignees) && l.assignees.indexOf(c.id) >= 0) {
+              l.assignees = l.assignees.filter(x => x !== c.id);
+              touched = true;
+            }
+          });
+          if (touched) Store.saveLogs(logs);
+          closeSheet();
+          toast('已删除');
+          refreshPeopleViews();
+          return;
+        }
+        const name = sheet.querySelector('#ct-name').value.trim();
+        if (!name) { toast('姓名必填'); return; }
+        const groupsArr = sheet.querySelector('#ct-groups').value
+          .split(/[、,，;；\s]+/).map(s => s.trim()).filter(Boolean);
+        const data = {
+          name,
+          gender: sheet.querySelector('#ct-sex').value,
+          dept: sheet.querySelector('#ct-dept').value.trim(),
+          empNo: sheet.querySelector('#ct-empno').value.trim(),
+          phone: sheet.querySelector('#ct-phone').value.trim(),
+          groups: groupsArr,
+          note: sheet.querySelector('#ct-note').value.trim()
+        };
+        if (c) Store.updateContact(c.id, data);
+        else Store.addContact({ ...data, id: Utils.uid(), createdAt: Date.now() });
+        closeSheet();
+        toast(c ? '已更新' : '已添加');
+        refreshPeopleViews();
+      };
+    });
+  });
+}
+
+function refreshPeopleViews() {
+  if (State.currentView === 'contacts') renderContacts();
+  else if (State.currentView === 'form') { renderParentOptions(); renderAssignerPicker(); renderAssigneePicker(); }
+  else if (State.currentView === 'detail') renderDetail();
+}
+
+// ============= 计划层级 =============
+function logById(id) { return Store.getLogs().find(l => l.id === id) || null; }
+
+function kidsMap() {
+  if (_kidsCache.rev !== Store._rev) {
+    const map = {};
+    Store.getLogs().forEach(l => {
+      if (!l.parentId) return;
+      (map[l.parentId] = map[l.parentId] || []).push(l);
+    });
+    _kidsCache = { rev: Store._rev, map };
+  }
+  return _kidsCache.map;
+}
+
+function childrenOf(id) { return (kidsMap()[id] || []).slice(); }
+
+function descendantsOf(id) {
+  const map = kidsMap();
+  const out = [];
+  const stack = [id];
+  while (stack.length) {
+    const cur = stack.pop();
+    (map[cur] || []).forEach(k => {
+      if (!out.some(x => x.id === k.id)) { out.push(k); stack.push(k.id); }
+    });
+  }
+  return out;
+}
+
+// 父计划在前、子计划紧随其后，同层按原有排序
+function flattenPlans(list) {
+  const ids = new Set(list.map(l => l.id));
+  const out = [];
+  const seen = new Set();
+  const walk = (items, depth) => {
+    items.forEach(l => {
+      if (seen.has(l.id)) return;
+      seen.add(l.id);
+      out.push({ log: l, depth: Math.min(depth, 2) });
+      const kids = sortPlans(list.filter(x => x.parentId === l.id && ids.has(x.id)));
+      if (kids.length && depth < 2) walk(kids, depth + 1);
+    });
+  };
+  walk(sortPlans(list.filter(l => !l.parentId || !ids.has(l.parentId))), 0);
+  list.forEach(l => { if (!seen.has(l.id)) out.push({ log: l, depth: 0 }); });
+  return out;
+}
+
+function kidProgress(id) {
+  const kids = childrenOf(id);
+  if (!kids.length) return null;
+  return { done: kids.filter(k => k.status === 'done').length, total: kids.length };
+}
+
+function peopleLine(log) {
+  const parts = [];
+  if (log.assignedBy) {
+    const n = contactName(log.assignedBy);
+    if (n) parts.push(`<span class="pl">${escapeHtml(n)} 指派</span>`);
+  }
+  (log.assignees || []).forEach(id => {
+    const n = contactName(id);
+    if (n) parts.push(`<span class="pl">→ ${escapeHtml(n)}</span>`);
+  });
+  return parts.length ? `<div class="people-line">${parts.join('')}</div>` : '';
+}
+
+// ============= 计划详情 =============
+function openDetail(id) {
+  if (State.currentView !== 'detail') State.detailFrom = State.currentView;
+  State.detailLogId = id;
+  Views.show('detail');
+}
+
+function renderDetail() {
+  const box = document.getElementById('detail-body');
+  const log = logById(State.detailLogId);
+  if (!log) {
+    box.innerHTML = '<div class="empty-state"><div class="empty-icon">📄</div><p>这条记录已不存在</p></div>';
+    return;
+  }
+
+  const parent = log.parentId ? logById(log.parentId) : null;
+  const kids = childrenOf(log.id);
+  const siblings = parent ? childrenOf(parent.id).filter(x => x.id !== log.id) : [];
+  const color = Utils.getSectionColor(log.sectionId);
+  const isPlan = log.status === 'plan';
+
+  const rows = [];
+  rows.push(`<div class="drow"><span class="dk">状态</span><span class="dv">${isPlan ? '计划' : '已完成'}</span></div>`);
+  rows.push(`<div class="drow"><span class="dk">日期</span><span class="dv">${log.date ? Utils.formatDate(log.date) : '未定'}</span></div>`);
+  rows.push(`<div class="drow"><span class="dk">业务</span><span class="dv">${escapeHtml(Utils.getSectionName(log.sectionId))} · ${escapeHtml(Utils.getBusinessName(log.sectionId, log.businessId))}</span></div>`);
+  rows.push(`<div class="drow"><span class="dk">耗时</span><span class="dv">${Utils.durationToHours(log.duration)} 小时</span></div>`);
+  if (log.assignedBy && contactName(log.assignedBy)) {
+    rows.push(`<div class="drow"><span class="dk">指派人</span><span class="dv">${escapeHtml(contactName(log.assignedBy))}</span></div>`);
+  }
+  const names = (log.assignees || []).map(contactName).filter(Boolean);
+  if (names.length) rows.push(`<div class="drow"><span class="dk">执行人</span><span class="dv">${escapeHtml(names.join('、'))}</span></div>`);
+  if (log.notes) rows.push(`<div class="drow"><span class="dk">备忘</span><span class="dv">${escapeHtml(log.notes)}</span></div>`);
+
+  const kidsHtml = kids.length ? `<div class="detail-card"><h4>子计划 ${kids.filter(k => k.status === 'done').length}/${kids.length}</h4>` +
+    sortPlans(kids).map(k => `<div class="rel-item ${k.status === 'done' ? 'done' : ''}" data-open="${k.id}">
+      <span class="rt">${escapeHtml(k.task)}<div class="rs">${k.date ? Utils.formatDate(k.date) : '未定'} · ${Utils.durationToHours(k.duration)}h</div></span>
+      <span class="rd">${k.status === 'done' ? '已完成' : '计划'}</span>
+    </div>`).join('') + '</div>' : '';
+
+  const relHtml = (parent || siblings.length) ? `<div class="detail-card"><h4>关联关系</h4>` +
+    (parent ? `<div class="rel-item" data-open="${parent.id}">
+      <span class="rt">${escapeHtml(parent.task)}<div class="rs">上级计划 · ${parent.date ? Utils.formatDate(parent.date) : '未定'}</div></span>
+      <span class="rd">上级</span>
+    </div>` : '') +
+    siblings.map(s => `<div class="rel-item ${s.status === 'done' ? 'done' : ''}" data-open="${s.id}">
+      <span class="rt">${escapeHtml(s.task)}<div class="rs">同属「${escapeHtml(parent ? parent.task : '')}」</div></span>
+      <span class="rd">同级</span>
+    </div>`).join('') + '</div>' : '';
+
+  const splitBtn = (names.length > 1 && !kids.length)
+    ? `<button data-act="split">按执行人拆成 ${names.length} 条子计划</button>` : '';
+
+  box.innerHTML = `
+    <div class="detail-title">${escapeHtml(log.task)}</div>
+    <div class="detail-badges">
+      <span class="log-section-tag" style="background:${color}">${escapeHtml(Utils.getSectionName(log.sectionId))}</span>
+      <span class="tag-mini">${Utils.durationToHours(log.duration)}h</span>
+      ${log.parentId ? '<span class="tag-mini">子计划</span>' : ''}
+    </div>
+    <div class="detail-card">${rows.join('')}</div>
+    ${kidsHtml}
+    ${relHtml}
+    <div class="detail-actions">
+      ${isPlan ? '<button class="primary" data-act="done">标记完成</button>' : '<button data-act="undone">改回计划</button>'}
+      <button data-act="edit">编辑</button>
+      ${splitBtn}
+    </div>
+    <div class="detail-actions" style="margin-top:8px">
+      <button data-act="del">删除</button>
+    </div>
+    <div style="height:20px"></div>`;
+
+  box.querySelectorAll('[data-open]').forEach(el => {
+    el.onclick = () => openDetail(el.dataset.open);
+  });
+  box.querySelectorAll('[data-act]').forEach(b => {
+    b.onclick = () => {
+      const act = b.dataset.act;
+      if (act === 'edit') editLog(log.id);
+      else if (act === 'done' || act === 'undone') {
+        Store.updateLog(log.id, { status: act === 'done' ? 'done' : 'plan' });
+        toast(act === 'done' ? '已完成' : '已改回计划');
+        renderDetail();
+      } else if (act === 'split') {
+        splitByAssignees(log.id);
+      } else if (act === 'del') {
+        backFromDetail();
+        deleteLog(log.id);
+      }
+    };
+  });
+}
+
+function backFromDetail() {
+  const from = State.detailFrom === 'calendar' ? 'calendar' : 'today';
+  Views.show(from);
+}
+
+function splitByAssignees(id) {
+  const log = logById(id);
+  if (!log) return;
+  const names = (log.assignees || []).map(contactName).filter(Boolean);
+  if (names.length < 2) { toast('这条计划只关联了一个人'); return; }
+  if (childrenOf(id).length) { toast('已经有子计划了，先清空再拆'); return; }
+  if (!confirm('按 ' + names.length + ' 位执行人拆成 ' + names.length + ' 条子计划？父计划会保留。')) return;
+
+  const logs = Store.getLogs();
+  (log.assignees || []).forEach((cid, i) => {
+    logs.push({
+      id: Utils.uid(),
+      date: log.date || null,
+      planBucket: log.planBucket || null,
+      sectionId: log.sectionId,
+      businessId: log.businessId,
+      task: log.task,
+      duration: 0,
+      notes: '',
+      status: 'plan',
+      todos: [],
+      parentId: log.id,
+      assignedBy: log.assignedBy || null,
+      assignees: [cid],
+      createdAt: Date.now() + i
+    });
+  });
+  Store.saveLogs(logs);
+  toast('已拆成 ' + names.length + ' 条子计划，耗时待填');
+  renderDetail();
+}
 
 // ============= Today View =============
 function renderToday() {
@@ -2396,7 +3127,7 @@ function renderToday() {
     const body = document.getElementById('pending-body');
     body.classList.toggle('show', State.pendingOpen);
     document.getElementById('pending-arrow').classList.toggle('open', State.pendingOpen);
-    body.innerHTML = pending.map(l => compactLogCard(l)).join('');
+    body.innerHTML = flattenPlans(pending).map(o => compactLogCard(o.log, o.depth)).join('');
   } else {
     pendingEl.style.display = 'none';
   }
@@ -2423,11 +3154,12 @@ function renderToday() {
   let html = '';
   if (plans.length) {
     html += '<div class="history-group-title" style="margin-top:4px">计划</div>';
-    html += sortPlans(plans).map(l=>logCardHTML(l,true,true)).join('');
+    html += flattenPlans(plans).map(o => logCardHTML(o.log, true, true, o.depth)).join('');
   }
   if (done.length) {
     html += '<div class="history-group-title" style="margin-top:12px">已完成</div>';
-    html += done.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(l=>logCardHTML(l,true)).join('');
+    html += flattenPlans(done)
+      .map(o => logCardHTML(o.log, true, false, o.depth)).join('');
   }
   list.innerHTML = html;
 }
@@ -2447,24 +3179,28 @@ function sortPlans(list) {
   });
 }
 
-function compactLogCard(l) {
+function compactLogCard(l, depth) {
   const color = Utils.getSectionColor(l.sectionId);
-  return `<div class="log-card is-plan" style="border-left-color:${color};padding:10px 14px;margin-bottom:8px">
+  const kid = kidProgress(l.id);
+  const kidTag = kid ? `<span class="kid-badge ${kid.done === kid.total ? 'all-done' : ''}">${kid.done}/${kid.total}</span>` : '';
+  const depthCls = depth ? ' depth-' + depth : '';
+  return `<div class="log-card is-plan${depthCls}" style="border-left-color:${color};padding:10px 14px;margin-bottom:8px;position:relative">
     <div class="log-header">
-      <div class="log-task" style="font-size:14px">${escapeHtml(l.task)}</div>
+      <div class="log-task" style="font-size:14px"><span class="task-link" onclick="openDetail('${l.id}')">${escapeHtml(l.task)}</span>${kidTag}</div>
     </div>
     <div class="log-meta">
       <span class="plan-bucket-tag">${l.date ? Utils.formatDate(l.date) : '未定日期'}</span>
       <span class="log-section-tag" style="background:${color}">${escapeHtml(Utils.getSectionName(l.sectionId))} · ${escapeHtml(Utils.getBusinessName(l.sectionId,l.businessId))}</span>
     </div>
+    ${peopleLine(l)}
     <div class="log-actions" style="margin-top:8px">
-      <button class="log-btn" onclick="editLog('${l.id}')">编辑</button>
+      <button class="log-btn" onclick="openDetail('${l.id}')">详情</button>
       <button class="log-btn danger" onclick="deleteLog('${l.id}')">删除</button>
     </div>
   </div>`;
 }
 
-function logCardHTML(log, showActions, draggable) {
+function logCardHTML(log, showActions, draggable, depth) {
   const color = Utils.getSectionColor(log.sectionId);
   const isPlan = log.status === 'plan';
   const notes = log.notes ? `<div class="log-notes">${escapeHtml(log.notes)}</div>` : '';
@@ -2476,10 +3212,13 @@ function logCardHTML(log, showActions, draggable) {
   const dragAttr = draggable ? ` data-id="${log.id}"` : '';
   const dragPad = draggable ? ';padding-left:40px' : '';
   const dragHandle = draggable ? `<span class="drag-handle" title="按住拖动排序">⠿</span>` : '';
-  return `<div class="log-card ${isPlan?'is-plan':''}${dragCls}"${dragAttr} style="border-left-color:${color}${dragPad}">
+  const depthCls = depth ? ' depth-' + depth : '';
+  const kid = kidProgress(log.id);
+  const kidTag = kid ? `<span class="kid-badge ${kid.done === kid.total ? 'all-done' : ''}">${kid.done}/${kid.total}</span>` : '';
+  return `<div class="log-card ${isPlan?'is-plan':''}${dragCls}${depthCls}"${dragAttr} style="border-left-color:${color}${dragPad}">
     ${dragHandle}
     <div class="log-header">
-      <div class="log-task">${badge}${escapeHtml(log.task)}</div>
+      <div class="log-task"><span class="task-link" onclick="openDetail('${log.id}')">${badge}${escapeHtml(log.task)}</span>${kidTag}</div>
       <div class="log-duration" onclick="quickDuration('${log.id}')" title="点击修改耗时">${Utils.durationToHours(log.duration)}h</div>
     </div>
     <div class="log-meta">
@@ -2487,6 +3226,7 @@ function logCardHTML(log, showActions, draggable) {
       <span class="log-date-text">${log.date?Utils.formatDate(log.date):(BUCKET_LABELS[log.planBucket]||'待定')}</span>
       ${bucketTag}
     </div>
+    ${peopleLine(log)}
     ${notes}
     ${todosHtml}
     ${actions}
@@ -2553,6 +3293,9 @@ function openForm(logId) {
   document.getElementById('log-duration').value = 2;
   State.formStatus = 'done';
   State.formTodos = [];
+  State.formParentId = null;
+  State.formAssignedBy = null;
+  State.formAssignees = [];
   updateDurationHint();
   updateStatusUI();
 
@@ -2572,6 +3315,9 @@ function openForm(logId) {
       State.selectedBusinessId = log.businessId;
       State.formStatus = log.status || 'done';
       State.formTodos = JSON.parse(JSON.stringify(log.todos || []));
+      State.formParentId = log.parentId || null;
+      State.formAssignedBy = log.assignedBy || null;
+      State.formAssignees = (log.assignees || []).slice();
       updateStatusUI();
       updateDurationHint();
     }
@@ -2579,9 +3325,139 @@ function openForm(logId) {
   renderSectionSelector();
   renderBusinessSelector();
   renderTodoEditList();
+  renderParentOptions();
+  renderAssignerPicker();
+  renderAssigneePicker();
   syncStatusByDate();
   Views.show('form');
   document.getElementById('page-title').textContent = logId ? '编辑记录' : '新建记录';
+}
+
+function renderParentOptions() {
+  const sel = document.getElementById('log-parent');
+  if (!sel) return;
+  const all = Store.getLogs();
+  const selfId = document.getElementById('log-id').value || null;
+
+  // 不能挂到自己或自己的后代上，否则成环
+  const banned = new Set();
+  if (selfId) {
+    banned.add(selfId);
+    descendantsOf(selfId).forEach(d => banned.add(d.id));
+  }
+
+  const km = kidsMap();
+  const current = State.formParentId;
+  const depthMemo = {};
+  const depthOfId = l => {
+    if (depthMemo[l.id] !== undefined) return depthMemo[l.id];
+    let d = 0, cur = l, guard = 0;
+    while (cur && cur.parentId && guard++ < 6) {
+      const p = all.find(x => x.id === cur.parentId);
+      if (!p) break;
+      cur = p;
+      d++;
+    }
+    depthMemo[l.id] = d;
+    return d;
+  };
+
+  // 只有 0、1 层能当父计划；已完成的历史记录不列，除非它是当前父计划或本身有子计划
+  const usable = all.filter(l =>
+    !banned.has(l.id) &&
+    depthOfId(l) < 2 &&
+    (l.status === 'plan' || l.id === current || (km[l.id] && km[l.id].length))
+  );
+
+  const today = Utils.todayStr();
+  const upcoming = usable.filter(l => (l.date || '9999-99-99') >= today)
+    .sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
+  const past = usable.filter(l => (l.date || '9999-99-99') < today)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  const LIMIT = 60;
+  const shown = upcoming.concat(past).slice(0, LIMIT);
+  // 当前父计划无论排到哪都要在列表里，否则编辑时会丢掉关联
+  if (current && !shown.some(l => l.id === current)) {
+    const cur = all.find(l => l.id === current);
+    if (cur) shown.push(cur);
+  }
+
+  const opts = ['<option value="">（无，作为顶级计划）</option>'];
+  shown.forEach(l => {
+    const d = depthOfId(l);
+    const arrow = d ? '↳ ' : '';
+    const tail = l.status === 'done' ? '（已完成）' : (l.date ? '（' + Utils.formatDate(l.date) + '）' : '');
+    opts.push(`<option value="${l.id}">${arrow}${escapeHtml(l.task)}${tail}</option>`);
+  });
+  if (upcoming.length + past.length > LIMIT) {
+    opts.push(`<option value="" disabled>…另有 ${upcoming.length + past.length - LIMIT} 条更早的计划未列出</option>`);
+  }
+
+  sel.innerHTML = opts.join('');
+  sel.value = (State.formParentId && !banned.has(State.formParentId)) ? State.formParentId : '';
+  State.formParentId = sel.value || null;
+}
+
+function renderAssignerPicker() {
+  const box = document.getElementById('assigner-picker');
+  if (!box) return;
+  const list = Store.getContacts().slice()
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh'));
+  if (!list.length) {
+    box.innerHTML = '<span class="picker-empty">还没有联系人，点右上角「+ 新联系人」添加</span>';
+    return;
+  }
+  box.innerHTML = list.map(c =>
+    `<button type="button" class="person-chip ${State.formAssignedBy === c.id ? 'on' : ''}" data-pid="${c.id}">${escapeHtml(c.name)}</button>`
+  ).join('');
+  box.querySelectorAll('[data-pid]').forEach(b => {
+    b.onclick = () => {
+      State.formAssignedBy = State.formAssignedBy === b.dataset.pid ? null : b.dataset.pid;
+      renderAssignerPicker();
+    };
+  });
+}
+
+function renderAssigneePicker() {
+  const box = document.getElementById('assignee-picker');
+  if (!box) return;
+  const gbox = document.getElementById('assignee-groups');
+  const list = Store.getContacts().slice()
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh'));
+
+  if (!list.length) {
+    box.innerHTML = '<span class="picker-empty">还没有联系人，点右上角「+ 新联系人」添加</span>';
+    if (gbox) gbox.innerHTML = '';
+    return;
+  }
+
+  box.innerHTML = list.map(c =>
+    `<button type="button" class="person-chip ${State.formAssignees.indexOf(c.id) >= 0 ? 'on' : ''}" data-pid="${c.id}">${escapeHtml(c.name)}</button>`
+  ).join('');
+  box.querySelectorAll('[data-pid]').forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.pid;
+      const i = State.formAssignees.indexOf(id);
+      if (i >= 0) State.formAssignees.splice(i, 1);
+      else State.formAssignees.push(id);
+      renderAssigneePicker();
+    };
+  });
+
+  if (gbox) {
+    const groups = allGroups();
+    gbox.innerHTML = groups.map(g =>
+      `<button type="button" data-g="${escapeHtml(g)}">+ ${escapeHtml(g)}</button>`).join('');
+    gbox.querySelectorAll('[data-g]').forEach(b => {
+      b.onclick = () => {
+        Store.getContacts()
+          .filter(c => (c.groups || []).indexOf(b.dataset.g) >= 0)
+          .forEach(c => { if (State.formAssignees.indexOf(c.id) < 0) State.formAssignees.push(c.id); });
+        renderAssigneePicker();
+      };
+    });
+  }
 }
 
 function renderSectionSelector() {
@@ -3270,6 +4146,8 @@ function rerenderCurrent() {
   if (State.currentView === 'today') renderToday();
   else if (State.currentView === 'calendar') renderCalendar();
   else if (State.currentView === 'memo') renderMemo();
+  else if (State.currentView === 'contacts') renderContacts();
+  else if (State.currentView === 'detail') renderDetail();
 }
 
 function quickComplete(id) {
@@ -3391,12 +4269,55 @@ function closeSheet() {
 // ============= Log CRUD =============
 function editLog(id) { openForm(id); }
 function deleteLog(id) {
-  if (!confirm('确定删除这条记录？')) return;
+  const log = logById(id);
+  if (!log) return;
+  const kids = childrenOf(id);
+  if (!kids.length) {
+    if (!confirm('确定删除这条记录？')) return;
+    doDeleteLog(id);
+    return;
+  }
+  openSheet(`
+    <h3>这条计划下有 ${kids.length} 个子计划</h3>
+    <div class="sheet-sub">${escapeHtml(log.task)}</div>
+    <div class="sheet-list">
+      <button class="danger" data-act="all">一并删除（含 ${kids.length} 个子计划）</button>
+      <button data-act="promote">保留子计划，升级为顶级</button>
+    </div>`, sheet => {
+    sheet.querySelectorAll('[data-act]').forEach(b => {
+      b.onclick = () => {
+        const act = b.dataset.act;
+        closeSheet();
+        if (act === 'all') {
+          const logs = Store.getLogs();
+          const gone = new Set([id].concat(descendantsOf(id).map(x => x.id)));
+          Store.saveLogs(logs.filter(l => !gone.has(l.id)));
+          afterDelete();
+          toast('已删除 ' + gone.size + ' 条');
+        } else {
+          const logs = Store.getLogs();
+          kids.forEach(k => {
+            const t = logs.find(x => x.id === k.id);
+            if (t) t.parentId = null;
+          });
+          Store.saveLogs(logs.filter(l => l.id !== id));
+          afterDelete();
+          toast('已删除，' + kids.length + ' 个子计划升级为顶级');
+        }
+      };
+    });
+  });
+}
+
+function doDeleteLog(id) {
   Store.deleteLog(id);
+  afterDelete();
   toast('已删除');
-  if (State.currentView==='today') renderToday();
-  else if (State.currentView==='calendar') renderCalendar();
-  else if (State.currentView==='memo') renderMemo();
+}
+
+function afterDelete() {
+  if (State.currentView === 'detail') { backFromDetail(); return; }
+  rerenderCurrent();
 }
 
 // ============= Export =============
@@ -3414,7 +4335,7 @@ function exportCSV() {
 }
 function exportJSON() {
   try {
-    const data = { version:'2.0', exportDate:new Date().toISOString(), sections:Store.getSections(), logs:Store.getLogs(), dayOverrides:getDayOverrides() };
+    const data = { version:'2.1', exportDate:new Date().toISOString(), sections:Store.getSections(), logs:Store.getLogs(), contacts:Store.getContacts(), dayOverrides:getDayOverrides() };
     toast('已导出备份');
     Utils.download(`worklog-backup-${Utils.todayStr()}.json`, JSON.stringify(data,null,2), 'application/json');
   } catch(e) { toast('导出失败'); }
@@ -3428,6 +4349,7 @@ function importJSON(file) {
       if (confirm('导入将覆盖现有数据，确定继续？')) {
         Store.saveSections(data.sections);
         Store.saveLogs(data.logs);
+        if (Array.isArray(data.contacts)) Store.saveContacts(data.contacts);
         if (data.dayOverrides) saveDayOverrides(data.dayOverrides);
         toast('导入成功');
         renderSettings();
@@ -3912,7 +4834,37 @@ function bindEvents() {
     }
     openForm();
   });
-  document.getElementById('back-btn').addEventListener('click',()=>Views.show('today'));
+  document.getElementById('back-btn').addEventListener('click',()=>{
+    if (State.currentView === 'detail') backFromDetail();
+    else Views.show('today');
+  });
+
+  // 联系人页
+  document.getElementById('contact-search').addEventListener('input', e=>{
+    State.contactFilter = e.target.value;
+    renderContacts();
+  });
+  document.getElementById('contact-groups').addEventListener('click', e=>{
+    const b = e.target.closest('[data-g]');
+    if (b) setContactGroup(b.dataset.g);
+  });
+  document.getElementById('contact-list').addEventListener('click', e=>{
+    const ed = e.target.closest('[data-edit]');
+    if (ed) { openContactSheet(ed.dataset.edit); return; }
+    const card = e.target.closest('[data-cid]');
+    if (card) openContactSheet(card.dataset.cid);
+  });
+  document.getElementById('log-parent').addEventListener('change', e=>{
+    State.formParentId = e.target.value || null;
+    // 挂到计划下面，通常就是"分解"，顺手把类型切成计划
+    if (State.formParentId && State.formStatus !== 'plan') {
+      const p = logById(State.formParentId);
+      if (p && p.status === 'plan') {
+        setStatus('plan');
+        toast('已切成「计划」类型');
+      }
+    }
+  });
   document.getElementById('header-action').addEventListener('click',()=>{
     State.searchMode = !State.searchMode;
     document.getElementById('today-search-bar').style.display = State.searchMode ? '' : 'none';
@@ -3990,7 +4942,10 @@ function bindEvents() {
       duration: Math.min(48, Math.max(0, parseInt(document.getElementById('log-duration').value) || 0)),
       notes: document.getElementById('log-notes').value.trim(),
       status: State.formStatus,
-      todos: State.formTodos.filter(t=>t.text.trim()).map(t=>({text:t.text.trim(), done:t.done}))
+      todos: State.formTodos.filter(t=>t.text.trim()).map(t=>({text:t.text.trim(), done:t.done})),
+      parentId: State.formParentId || null,
+      assignedBy: State.formAssignedBy || null,
+      assignees: State.formAssignees.slice()
     };
     if (!data.sectionId) { toast('请选择业务板块'); return; }
     if (!data.businessId) { toast('请选择业务'); return; }
