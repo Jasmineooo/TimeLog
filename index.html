@@ -628,6 +628,19 @@ body {
   border-color: var(--primary);
   color: #fff;
 }
+/* 选择弹窗里的分组标题，用来区分板块 */
+.pick-group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 4px 5px;
+  background: var(--card);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border);
+}
+.pick-group:first-child { border-top: 0; padding-top: 2px; }
 .person-chip.more {
   border-style: dashed;
   color: var(--text-secondary);
@@ -726,17 +739,23 @@ body {
 .filter-bar {
   display: flex;
   gap: 7px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   margin: 12px 0 4px;
+  padding-bottom: 2px;
 }
+.filter-bar::-webkit-scrollbar { display: none; }
 .filter-chip {
+  flex: 0 0 auto;
   padding: 6px 12px;
   border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--card);
   color: var(--text-secondary);
   font-size: 12.5px;
-  max-width: 44vw;
+  max-width: 60vw;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -843,6 +862,10 @@ body {
   padding: 1px 7px;
   border-radius: 7px;
   background: #f2f2f6;
+}
+.people-line .pl.rel {
+  background: #eef2fb;
+  color: #5b6b8c;
 }
 
 /* ---------- 详情页 ---------- */
@@ -2329,6 +2352,13 @@ body {
           </div>
 
           <div class="form-group">
+            <label>相关人（选填，其他需要记录的人）</label>
+            <div class="people-picker" id="related-picker"></div>
+            <div class="group-quick" id="related-groups"></div>
+            <div class="form-hint">不派活、不等反馈，但这件事与他有关，比如需要知晓的同事。</div>
+          </div>
+
+          <div class="form-group">
             <label>收集对象（选填，等谁反馈）</label>
             <div class="people-picker" id="collect-picker"></div>
             <div class="group-quick" id="collect-groups"></div>
@@ -2784,6 +2814,7 @@ const Store = {
         if (l.parentId === undefined) { l.parentId = null; changed = true; }
         if (l.assignedBy === undefined) { l.assignedBy = null; changed = true; }
         if (!Array.isArray(l.assignees)) { l.assignees = []; changed = true; }
+        if (!Array.isArray(l.related)) { l.related = []; changed = true; }
       });
       if (changed) this.saveLogs(logs);
       return logs;
@@ -2908,6 +2939,7 @@ const State = {
   formAssignedBy: null,
   formAssignees: [],
   formCollect: [],
+  formRelated: [],
   formFollowUp: false,
   calYear: new Date().getFullYear(),
   calMonth: new Date().getMonth(),
@@ -3099,6 +3131,10 @@ function openContactSheet(id) {
               l.assignees = l.assignees.filter(x => x !== c.id);
               touched = true;
             }
+            if (Array.isArray(l.related) && l.related.indexOf(c.id) >= 0) {
+              l.related = l.related.filter(x => x !== c.id);
+              touched = true;
+            }
           });
           if (touched) Store.saveLogs(logs);
           closeSheet();
@@ -3131,7 +3167,7 @@ function openContactSheet(id) {
 
 function refreshPeopleViews() {
   if (State.currentView === 'contacts') renderContacts();
-  else if (State.currentView === 'form') { renderParentButton(); renderAssignerPicker(); renderAssigneePicker(); renderCollectPicker(); }
+  else if (State.currentView === 'form') { renderParentButton(); renderAssignerPicker(); renderAssigneePicker(); renderRelatedPicker(); renderCollectPicker(); }
   else if (State.currentView === 'detail') renderDetail();
 }
 
@@ -3200,6 +3236,10 @@ function peopleLine(log) {
     const n = contactName(id);
     if (n) parts.push(`<span class="pl">→ ${escapeHtml(n)}</span>`);
   });
+  (log.related || []).forEach(id => {
+    const n = contactName(id);
+    if (n) parts.push(`<span class="pl rel">${escapeHtml(n)} 相关</span>`);
+  });
   return parts.length ? `<div class="people-line">${parts.join('')}</div>` : '';
 }
 
@@ -3234,6 +3274,8 @@ function renderDetail() {
   }
   const names = (log.assignees || []).map(contactName).filter(Boolean);
   if (names.length) rows.push(`<div class="drow"><span class="dk">执行人</span><span class="dv">${escapeHtml(names.join('、'))}</span></div>`);
+  const relNames = (log.related || []).map(contactName).filter(Boolean);
+  if (relNames.length) rows.push(`<div class="drow"><span class="dk">相关人</span><span class="dv">${escapeHtml(relNames.join('、'))}</span></div>`);
   if (log.notes) rows.push(`<div class="drow"><span class="dk">备忘</span><span class="dv">${escapeHtml(log.notes)}</span></div>`);
 
   const kidsHtml = kids.length ? `<div class="detail-card"><h4>子计划 ${kids.filter(k => k.status === 'done').length}/${kids.length}</h4>` +
@@ -3528,6 +3570,7 @@ function openForm(logId) {
   State.formParentId = null;
   State.formAssignedBy = null;
   State.formAssignees = [];
+  State.formRelated = [];
   State.formCollect = [];
   State.formFollowUp = false;
   updateDurationHint();
@@ -3552,6 +3595,7 @@ function openForm(logId) {
       State.formParentId = log.parentId || null;
       State.formAssignedBy = log.assignedBy || null;
       State.formAssignees = (log.assignees || []).slice();
+      State.formRelated = (log.related || []).slice();
       State.formCollect = (log.collect || []).map(c => c.id);
       State.formFollowUp = !!log.followUp;
       updateStatusUI();
@@ -3564,6 +3608,7 @@ function openForm(logId) {
   renderParentButton();
   renderAssignerPicker();
   renderAssigneePicker();
+  renderRelatedPicker();
   renderCollectPicker();
   renderFollowUpSwitch();
   syncStatusByDate();
@@ -3697,6 +3742,8 @@ function contactUsageMap(mode) {
       (l.assignees || []).forEach(id => { map[id] = (map[id] || 0) + 1; });
     } else if (mode === 'collect') {
       (l.collect || []).forEach(c => { if (c && c.id) map[c.id] = (map[c.id] || 0) + 1; });
+    } else if (mode === 'related') {
+      (l.related || []).forEach(id => { map[id] = (map[id] || 0) + 1; });
     }
   });
   return map;
@@ -3722,14 +3769,26 @@ function frequentContacts(mode, limit, keep) {
 }
 
 function openPersonPicker(mode) {
-  const isMulti = mode === 'assignee' || mode === 'collect';
-  const titleText = mode === 'collect' ? '选择收集对象' : (isMulti ? '选择执行人' : '选择指派人');
-  const unit = mode === 'collect' ? '收集' : (isMulti ? '执行' : '指派');
+  const isMulti = mode !== 'assigner';
+  const titleMap = { assigner: '选择指派人', assignee: '选择执行人', related: '选择相关人', collect: '选择收集对象' };
+  const unitMap = { assigner: '指派', assignee: '执行', related: '关联', collect: '收集' };
+  const titleText = titleMap[mode] || '选择人员';
+  const unit = unitMap[mode] || '使用';
   const bucket = () => mode === 'collect' ? State.formCollect
-    : (isMulti ? State.formAssignees : (State.formAssignedBy ? [State.formAssignedBy] : []));
+    : (mode === 'assignee' ? State.formAssignees
+    : (mode === 'related' ? State.formRelated
+    : (State.formAssignedBy ? [State.formAssignedBy] : [])));
   const selected = bucket;
   const all = sortedContacts(mode);
   const usage = contactUsageMap(mode);
+
+  // 弹窗里的勾选要同步到表单上的常用名单
+  const paintFormPickers = () => {
+    if (mode === 'assigner') { renderAssignerPicker(); return; }
+    if (mode === 'assignee') renderAssigneePicker();
+    else if (mode === 'related') renderRelatedPicker();
+    else { renderCollectPicker(); renderFollowUpSwitch(); }
+  };
 
   openSheet(`
     <h3>${titleText}</h3>
@@ -3766,17 +3825,16 @@ function openPersonPicker(mode) {
           const id = row.dataset.cid;
           if (!isMulti) {
             State.formAssignedBy = id;
-            renderAssignerPicker();
+            paintFormPickers();
             closeSheet();
             return;
           }
-          const list = mode === 'collect' ? State.formCollect : State.formAssignees;
+          const list = bucket();
           const i = list.indexOf(id);
           if (i >= 0) list.splice(i, 1);
           else list.push(id);
           row.classList.toggle('on');
-          if (mode === 'collect') { renderCollectPicker(); renderFollowUpSwitch(); }
-          else renderAssigneePicker();
+          paintFormPickers();
         };
       });
     };
@@ -3789,8 +3847,7 @@ function openPersonPicker(mode) {
       b.onclick = () => {
         if (b.dataset.act === 'none') State.formAssignedBy = null;
         closeSheet();
-        if (mode === 'collect') { renderCollectPicker(); renderFollowUpSwitch(); }
-        else { renderAssignerPicker(); renderAssigneePicker(); }
+        paintFormPickers();
       };
     });
   });
@@ -3820,11 +3877,12 @@ function renderAssignerPicker() {
   if (more) more.onclick = () => openPersonPicker('assigner');
 }
 
-function renderAssigneePicker() {
-  const box = document.getElementById('assignee-picker');
+// 执行人 / 相关人 / 收集对象都是多选，共用一套渲染
+function paintPeoplePicker(pickerId, groupsId, mode, list, onChange) {
+  const box = document.getElementById(pickerId);
   if (!box) return;
-  const gbox = document.getElementById('assignee-groups');
-  const { top, total } = frequentContacts('assignee', 5, State.formAssignees);
+  const gbox = groupsId ? document.getElementById(groupsId) : null;
+  const { top, total } = frequentContacts(mode, 5, list);
 
   if (!total) {
     box.innerHTML = '<span class="picker-empty">还没有联系人，点右上角「+ 新联系人」添加</span>';
@@ -3833,7 +3891,7 @@ function renderAssigneePicker() {
   }
 
   box.innerHTML = top.map(c =>
-    `<button type="button" class="person-chip ${State.formAssignees.indexOf(c.id) >= 0 ? 'on' : ''}" data-pid="${c.id}">${escapeHtml(c.name)}</button>`
+    `<button type="button" class="person-chip ${list.indexOf(c.id) >= 0 ? 'on' : ''}" data-pid="${c.id}">${escapeHtml(c.name)}</button>`
   ).join('') + (total > top.length
     ? `<button type="button" class="person-chip more" data-more="1">全部 ${total} 人</button>`
     : '');
@@ -3841,60 +3899,14 @@ function renderAssigneePicker() {
   box.querySelectorAll('[data-pid]').forEach(b => {
     b.onclick = () => {
       const id = b.dataset.pid;
-      const i = State.formAssignees.indexOf(id);
-      if (i >= 0) State.formAssignees.splice(i, 1);
-      else State.formAssignees.push(id);
-      renderAssigneePicker();
+      const i = list.indexOf(id);
+      if (i >= 0) list.splice(i, 1);
+      else list.push(id);
+      onChange();
     };
   });
   const more = box.querySelector('[data-more]');
-  if (more) more.onclick = () => openPersonPicker('assignee');
-
-  if (gbox) {
-    const groups = allGroups();
-    gbox.innerHTML = groups.map(g =>
-      `<button type="button" data-g="${escapeHtml(g)}">+ ${escapeHtml(g)}</button>`).join('');
-    gbox.querySelectorAll('[data-g]').forEach(b => {
-      b.onclick = () => {
-        Store.getContacts()
-          .filter(c => (c.groups || []).indexOf(b.dataset.g) >= 0)
-          .forEach(c => { if (State.formAssignees.indexOf(c.id) < 0) State.formAssignees.push(c.id); });
-        renderAssigneePicker();
-      };
-    });
-  }
-}
-
-function renderCollectPicker() {
-  const box = document.getElementById('collect-picker');
-  if (!box) return;
-  const gbox = document.getElementById('collect-groups');
-  const { top, total } = frequentContacts('collect', 5, State.formCollect);
-
-  if (!total) {
-    box.innerHTML = '<span class="picker-empty">还没有联系人，点右上角「+ 新联系人」添加</span>';
-    if (gbox) gbox.innerHTML = '';
-    return;
-  }
-
-  box.innerHTML = top.map(c =>
-    `<button type="button" class="person-chip ${State.formCollect.indexOf(c.id) >= 0 ? 'on' : ''}" data-pid="${c.id}">${escapeHtml(c.name)}</button>`
-  ).join('') + (total > top.length
-    ? `<button type="button" class="person-chip more" data-more="1">全部 ${total} 人</button>`
-    : '');
-
-  box.querySelectorAll('[data-pid]').forEach(b => {
-    b.onclick = () => {
-      const id = b.dataset.pid;
-      const i = State.formCollect.indexOf(id);
-      if (i >= 0) State.formCollect.splice(i, 1);
-      else State.formCollect.push(id);
-      renderCollectPicker();
-      renderFollowUpSwitch();
-    };
-  });
-  const more = box.querySelector('[data-more]');
-  if (more) more.onclick = () => openPersonPicker('collect');
+  if (more) more.onclick = () => openPersonPicker(mode);
 
   if (gbox) {
     gbox.innerHTML = allGroups().map(g =>
@@ -3903,12 +3915,26 @@ function renderCollectPicker() {
       b.onclick = () => {
         Store.getContacts()
           .filter(c => (c.groups || []).indexOf(b.dataset.g) >= 0)
-          .forEach(c => { if (State.formCollect.indexOf(c.id) < 0) State.formCollect.push(c.id); });
-        renderCollectPicker();
-        renderFollowUpSwitch();
+          .forEach(c => { if (list.indexOf(c.id) < 0) list.push(c.id); });
+        onChange();
       };
     });
   }
+}
+
+function renderAssigneePicker() {
+  paintPeoplePicker('assignee-picker', 'assignee-groups', 'assignee', State.formAssignees, renderAssigneePicker);
+}
+
+function renderRelatedPicker() {
+  paintPeoplePicker('related-picker', 'related-groups', 'related', State.formRelated, renderRelatedPicker);
+}
+
+function renderCollectPicker() {
+  paintPeoplePicker('collect-picker', 'collect-groups', 'collect', State.formCollect, () => {
+    renderCollectPicker();
+    renderFollowUpSwitch();
+  });
 }
 
 function renderFollowUpSwitch() {
@@ -4172,6 +4198,12 @@ function calActiveFilters() {
   return f.range !== 'month' || !!f.section || !!f.business || !!f.contact;
 }
 
+// 业务存在板块下面，取一个板块的业务列表
+function businessesOf(sectionId) {
+  const s = Store.getSections().find(x => x.id === sectionId);
+  return (s && s.businesses) || [];
+}
+
 function calFilteredLogs() {
   if (!calActiveFilters()) return null;
   const f = State.calFilter;
@@ -4200,7 +4232,7 @@ function calFilteredLogs() {
     if (f.section && l.sectionId !== f.section) return false;
     if (f.business && l.businessId !== f.business) return false;
     if (f.contact) {
-      const people = [l.assignedBy].concat(l.assignees || [], (l.collect || []).map(c => c.id));
+      const people = [l.assignedBy].concat(l.assignees || [], l.related || [], (l.collect || []).map(c => c.id));
       if (people.indexOf(f.contact) < 0) return false;
     }
     return true;
@@ -4218,7 +4250,7 @@ function renderCalFilterChips() {
     contact: '全部人员'
   };
   const sec = f.section ? Store.getSections().find(s => s.id === f.section) : null;
-  const bus = f.business ? Store.getBusinesses(f.section).find(b => b.id === f.business) : null;
+  const bus = f.business ? businessesOf(f.section).find(b => b.id === f.business) : null;
   const con = f.contact ? contactById(f.contact) : null;
 
   const set = (key, text, on) => {
@@ -4253,9 +4285,9 @@ function openCalFilter(type) {
     rows = Store.getSections().map(s => ({ v: s.id, t: s.name, s: '' }));
   } else if (type === 'business') {
     title = '业务';
-    const secs = f.section ? Store.getSections().filter(s => s.id === f.section) : Store.getSections();
-    secs.forEach(s => {
-      Store.getBusinesses(s.id).forEach(b => rows.push({ v: b.id, t: b.name, s: s.name }));
+    // 按板块分组列全量业务：不用先选板块，选完业务会自动带上板块
+    Store.getSections().forEach(s => {
+      businessesOf(s.id).forEach(b => rows.push({ v: b.id, t: b.name, s: '', group: s.name, sec: s.id }));
     });
     if (!rows.length) { toast('还没有业务可选'); return; }
   } else {
@@ -4266,6 +4298,7 @@ function openCalFilter(type) {
   }
 
   const cur = type === 'range' ? f.range : f[type];
+  let lastGroup = '';
   openSheet(`
     <h3>${title}</h3>
     <div class="sheet-scroll">
@@ -4273,10 +4306,17 @@ function openCalFilter(type) {
         <span class="pr-main">${type === 'range' ? '本月（默认）' : '不限'}</span>
         <span class="pr-check">✓</span>
       </div>
-      ${rows.map(r => `<div class="pick-row ${cur === r.v ? 'on' : ''}" data-v="${r.v}">
+      ${rows.map(r => {
+        let head = '';
+        if (r.group && r.group !== lastGroup) {
+          head = `<div class="pick-group">${escapeHtml(r.group)}</div>`;
+          lastGroup = r.group;
+        }
+        return head + `<div class="pick-row ${cur === r.v ? 'on' : ''}" data-v="${r.v}" data-sec="${r.sec || ''}">
         <span class="pr-main">${escapeHtml(r.t)}${r.s ? `<div class="pr-sub">${escapeHtml(r.s)}</div>` : ''}</span>
         <span class="pr-check">✓</span>
-      </div>`).join('')}
+      </div>`;
+      }).join('')}
     </div>`, sheet => {
     sheet.querySelectorAll('[data-v]').forEach(row => {
       row.onclick = () => {
@@ -4286,9 +4326,13 @@ function openCalFilter(type) {
         } else {
           State.calFilter[type] = v || '';
           // 换了板块，旧的业务不再适用
-          if (type === 'section' && v) {
-            const okBiz = Store.getBusinesses(v).some(b => b.id === State.calFilter.business);
+          if (type === 'section') {
+            const okBiz = v && businessesOf(v).some(b => b.id === State.calFilter.business);
             if (!okBiz) State.calFilter.business = '';
+          }
+          // 选了业务，板块自动跟着走，省一次点击
+          if (type === 'business' && v && row.dataset.sec) {
+            State.calFilter.section = row.dataset.sec;
           }
         }
         closeSheet();
@@ -5651,6 +5695,7 @@ function bindEvents() {
       parentId: State.formParentId || null,
       assignedBy: State.formAssignedBy || null,
       assignees: State.formAssignees.slice(),
+      related: State.formRelated.slice(),
       collect: State.formCollect.map(cid => {
         const old = id ? (logById(id) || {}).collect : null;
         const prev = (old || []).find(c => c && c.id === cid);
