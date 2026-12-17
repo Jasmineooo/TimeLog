@@ -652,6 +652,49 @@ body {
   line-height: 1.5;
 }
 
+/* 表单折叠区：把低频字段收起来，缩短表单 */
+.fold {
+  margin-bottom: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after {
+  content: '▾';
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  transition: transform 0.15s;
+}
+.fold[open] > summary::after { transform: rotate(180deg); }
+.fold-title {
+  flex: 0 0 auto;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+.fold-sub {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fold-body { padding: 2px 14px 6px; }
+.fold-body .form-group { margin-bottom: 14px; }
+.fold-body .form-group:last-child { margin-bottom: 4px; }
+
 /* 开关 */
 .switch-row { display: flex; align-items: center; gap: 12px; }
 .switch-main { flex: 1; min-width: 0; }
@@ -967,9 +1010,13 @@ body {
 .form-card {
   background: var(--card);
   border-radius: var(--radius);
-  padding: 20px;
+  padding: 16px;
   box-shadow: var(--shadow);
 }
+
+/* 表单里的字段间距收紧一点，少滚一屏 */
+#log-form .form-group { margin-bottom: 16px; }
+#log-form .form-actions { margin-top: 18px; }
 
 .form-group {
   margin-bottom: 20px;
@@ -1087,14 +1134,14 @@ body {
 
 .dur-presets {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   margin-top: 10px;
   flex-wrap: wrap;
 }
 
 .dur-presets button {
   flex: 1;
-  min-width: 56px;
+  min-width: 44px;
   height: 34px;
   border-radius: 17px;
   border: 1px solid var(--border);
@@ -2337,44 +2384,6 @@ body {
             </div>
           </div>
 
-          <div class="form-group">
-            <div class="row-between">
-              <label>指派人（谁交给我的）</label>
-              <button type="button" class="mini-link" onclick="openContactSheet(null)">+ 新联系人</button>
-            </div>
-            <div class="people-picker" id="assigner-picker"></div>
-          </div>
-
-          <div class="form-group">
-            <label>执行人（选填，可多选）</label>
-            <div class="people-picker" id="assignee-picker"></div>
-            <div class="group-quick" id="assignee-groups"></div>
-          </div>
-
-          <div class="form-group">
-            <label>相关人（选填，其他需要记录的人）</label>
-            <div class="people-picker" id="related-picker"></div>
-            <div class="group-quick" id="related-groups"></div>
-            <div class="form-hint">不派活、不等反馈，但这件事与他有关，比如需要知晓的同事。</div>
-          </div>
-
-          <div class="form-group">
-            <label>收集对象（选填，等谁反馈）</label>
-            <div class="people-picker" id="collect-picker"></div>
-            <div class="group-quick" id="collect-groups"></div>
-            <div class="form-hint">加上人以后，卡片上可以直接点名字打勾，记录谁已经反馈了。</div>
-          </div>
-
-          <div class="form-group">
-            <div class="switch-row">
-              <div class="switch-main">
-                <div class="switch-label">顺便生成催办</div>
-                <div class="switch-sub" id="followup-sub">保存后自动建一条催办子计划，默认在节点前一天</div>
-              </div>
-              <button type="button" class="switch" id="followup-switch" aria-label="增加催办" onclick="toggleFollowUp()"><span></span></button>
-            </div>
-          </div>
-
           <div class="form-group" id="duration-group">
             <label for="log-duration">耗时（半小时为单位）</label>
             <div class="duration-picker">
@@ -2393,19 +2402,73 @@ body {
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="log-notes">备忘（选填）</label>
-            <textarea id="log-notes" rows="2" placeholder="补充说明、链接、感想等" maxlength="500"></textarea>
-          </div>
+          <details class="fold" id="fold-people">
+            <summary>
+              <span class="fold-title">相关人员</span>
+              <span class="fold-sub" id="fold-people-sub">选填 · 指派人、执行人、相关人、收集对象</span>
+            </summary>
+            <div class="fold-body">
+              <div class="form-group">
+                <div class="row-between">
+                  <label>指派人（谁交给我的）</label>
+                  <button type="button" class="mini-link" onclick="openContactSheet(null)">+ 新联系人</button>
+                </div>
+                <div class="people-picker" id="assigner-picker"></div>
+              </div>
 
-          <div class="form-group">
-            <div class="row-between">
-              <label>待办清单（选填）</label>
-              <button type="button" class="add-todo-btn" onclick="addTodoItem()">+ 添加</button>
+              <div class="form-group">
+                <label>执行人（选填，可多选）</label>
+                <div class="people-picker" id="assignee-picker"></div>
+                <div class="group-quick" id="assignee-groups"></div>
+              </div>
+
+              <div class="form-group">
+                <label>相关人（选填，其他需要记录的人）</label>
+                <div class="people-picker" id="related-picker"></div>
+                <div class="group-quick" id="related-groups"></div>
+                <div class="form-hint">不派活、不等反馈，但这件事与他有关，比如需要知晓的同事。</div>
+              </div>
+
+              <div class="form-group">
+                <label>收集对象（选填，等谁反馈）</label>
+                <div class="people-picker" id="collect-picker"></div>
+                <div class="group-quick" id="collect-groups"></div>
+                <div class="form-hint">加上人以后，卡片上可以直接点名字打勾，记录谁已经反馈了。</div>
+              </div>
+
+              <div class="form-group">
+                <div class="switch-row">
+                  <div class="switch-main">
+                    <div class="switch-label">顺便生成催办</div>
+                    <div class="switch-sub" id="followup-sub">保存后自动建一条催办子计划，默认在节点前一天</div>
+                  </div>
+                  <button type="button" class="switch" id="followup-switch" aria-label="增加催办" onclick="toggleFollowUp()"><span></span></button>
+                </div>
+              </div>
             </div>
-            <div id="todo-list" class="todo-edit-list"></div>
-            <div class="form-hint">小事用待办；要定节点、要派给人的步骤，拆成子计划更好跟踪。</div>
-          </div>
+          </details>
+
+          <details class="fold" id="fold-extra">
+            <summary>
+              <span class="fold-title">补充信息</span>
+              <span class="fold-sub" id="fold-extra-sub">选填 · 备忘、待办清单</span>
+            </summary>
+            <div class="fold-body">
+              <div class="form-group">
+                <label for="log-notes">备忘（选填）</label>
+                <textarea id="log-notes" rows="2" placeholder="补充说明、链接、感想等" maxlength="500"></textarea>
+              </div>
+
+              <div class="form-group">
+                <div class="row-between">
+                  <label>待办清单（选填）</label>
+                  <button type="button" class="add-todo-btn" onclick="addTodoItem()">+ 添加</button>
+                </div>
+                <div id="todo-list" class="todo-edit-list"></div>
+                <div class="form-hint">小事用待办；要定节点、要派给人的步骤，拆成子计划更好跟踪。</div>
+              </div>
+            </div>
+          </details>
 
           <div class="form-actions">
             <button type="button" id="cancel-btn" class="btn btn-secondary">取消</button>
@@ -3856,6 +3919,7 @@ function openPersonPicker(mode) {
 function renderAssignerPicker() {
   const box = document.getElementById('assigner-picker');
   if (!box) return;
+  updateFoldSummaries();
   const { top, total } = frequentContacts('assigner', 5, State.formAssignedBy ? [State.formAssignedBy] : []);
   if (!total) {
     box.innerHTML = '<span class="picker-empty">还没有联系人，点右上角「+ 新联系人」添加</span>';
@@ -3881,6 +3945,7 @@ function renderAssignerPicker() {
 function paintPeoplePicker(pickerId, groupsId, mode, list, onChange) {
   const box = document.getElementById(pickerId);
   if (!box) return;
+  updateFoldSummaries();
   const gbox = groupsId ? document.getElementById(groupsId) : null;
   const { top, total } = frequentContacts(mode, 5, list);
 
@@ -3941,6 +4006,7 @@ function renderFollowUpSwitch() {
   const btn = document.getElementById('followup-switch');
   const sub = document.getElementById('followup-sub');
   if (!btn) return;
+  updateFoldSummaries();
   btn.classList.toggle('on', State.formFollowUp);
   if (!sub) return;
   const d = document.getElementById('log-date').value;
@@ -4114,9 +4180,41 @@ function renderTodoEditList() {
   c.innerHTML = State.formTodos.map((t,i)=>`
     <div class="todo-edit-item">
       <input type="checkbox" ${t.done?'checked':''} onchange="State.formTodos[${i}].done=this.checked">
-      <input type="text" value="${escapeHtml(t.text)}" placeholder="待办事项..." oninput="State.formTodos[${i}].text=this.value">
+      <input type="text" value="${escapeHtml(t.text)}" placeholder="待办事项..." oninput="State.formTodos[${i}].text=this.value;updateFoldSummaries()">
       <button type="button" class="todo-del" onclick="removeTodoItem(${i})">×</button>
     </div>`).join('');
+  updateFoldSummaries();
+}
+
+// 折叠区收起时，用一行摘要说明里面选了什么
+function updateFoldSummaries() {
+  const peopleSub = document.getElementById('fold-people-sub');
+  const extraSub = document.getElementById('fold-extra-sub');
+  if (!peopleSub && !extraSub) return;
+
+  if (peopleSub) {
+    const parts = [];
+    const ab = State.formAssignedBy ? contactName(State.formAssignedBy) : '';
+    if (ab) parts.push(ab + ' 指派');
+    const ass = State.formAssignees.map(contactName).filter(Boolean);
+    if (ass.length) parts.push('→ ' + ass.join('、'));
+    const rel = State.formRelated.map(contactName).filter(Boolean);
+    if (rel.length) parts.push('相关 ' + rel.join('、'));
+    const col = State.formCollect.map(contactName).filter(Boolean);
+    if (col.length) parts.push('收 ' + col.join('、'));
+    if (State.formFollowUp) parts.push('带催办');
+    peopleSub.textContent = parts.length ? parts.join(' · ') : '选填 · 指派人、执行人、相关人、收集对象';
+  }
+
+  if (extraSub) {
+    const notesInput = document.getElementById('log-notes');
+    const notes = notesInput ? notesInput.value.trim() : '';
+    const todos = State.formTodos.filter(t => (t.text || '').trim()).length;
+    const parts = [];
+    if (notes) parts.push('备忘 ' + notes.length + ' 字');
+    if (todos) parts.push('待办 ' + todos + ' 项');
+    extraSub.textContent = parts.length ? parts.join(' · ') : '选填 · 备忘、待办清单';
+  }
 }
 
 function updateDurationHint() {
@@ -4284,12 +4382,19 @@ function openCalFilter(type) {
     title = '业务板块';
     rows = Store.getSections().map(s => ({ v: s.id, t: s.name, s: '' }));
   } else if (type === 'business') {
-    title = '业务';
-    // 按板块分组列全量业务：不用先选板块，选完业务会自动带上板块
-    Store.getSections().forEach(s => {
-      businessesOf(s.id).forEach(b => rows.push({ v: b.id, t: b.name, s: '', group: s.name, sec: s.id }));
-    });
-    if (!rows.length) { toast('还没有业务可选'); return; }
+    const sec = f.section ? Store.getSections().find(s => s.id === f.section) : null;
+    if (sec) {
+      // 已经选了板块，就只列这个板块下的业务
+      title = '业务 · ' + sec.name;
+      businessesOf(sec.id).forEach(b => rows.push({ v: b.id, t: b.name, s: '' }));
+    } else {
+      // 没选板块才按板块分组列，选完业务会自动带上所属板块
+      title = '业务';
+      Store.getSections().forEach(s => {
+        businessesOf(s.id).forEach(b => rows.push({ v: b.id, t: b.name, s: '', group: s.name, sec: s.id }));
+      });
+    }
+    if (!rows.length) { toast(sec ? '这个板块还没有业务' : '还没有业务可选'); return; }
   } else {
     title = '人员';
     const all = Store.getContacts().slice().sort((a, b) => String(a.name).localeCompare(String(b.name), 'zh'));
@@ -5676,6 +5781,7 @@ function bindEvents() {
   document.getElementById('dur-dec').addEventListener('click',()=>{ const i=document.getElementById('log-duration'); i.value=Math.max(0,parseInt(i.value)-1); updateDurationHint(); });
   document.getElementById('dur-inc').addEventListener('click',()=>{ const i=document.getElementById('log-duration'); i.value=Math.min(48,parseInt(i.value)+1); updateDurationHint(); });
   document.getElementById('log-duration').addEventListener('input',updateDurationHint);
+  document.getElementById('log-notes').addEventListener('input',updateFoldSummaries);
   document.querySelectorAll('.dur-presets button').forEach(b=>b.addEventListener('click',()=>{ document.getElementById('log-duration').value=b.dataset.val; updateDurationHint(); }));
 
   // Form submit
