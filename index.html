@@ -7,7 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="日志">
+  <meta name="application-name" content="日志">
   <title>工作日志</title>
+  <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
   <style>
@@ -273,6 +276,12 @@ body {
   border-radius: 12px;
   white-space: nowrap;
   flex-shrink: 0;
+  cursor: pointer;
+  border: 1px dashed transparent;
+}
+.log-duration:active {
+  border-color: var(--primary);
+  opacity: 0.75;
 }
 
 .log-meta {
@@ -328,6 +337,116 @@ body {
   border-color: #ffd1ce;
   background: #fff5f4;
 }
+
+/* 卡片行内操作条 */
+.ia-bar {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ia-btn {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.ia-btn svg { width: 15px; height: 15px; flex: 0 0 15px; }
+.ia-btn:active { transform: scale(0.96); }
+.ia-btn.primary {
+  background: #eaf7ee;
+  border-color: #c9ebd3;
+  color: #1f8a3d;
+  font-weight: 600;
+}
+.ia-btn.icon { flex: 0 0 38px; padding: 0; }
+
+/* 底部操作面板 */
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(0, 0, 0, 0.38);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: sheetFade 0.16s ease;
+}
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  background: var(--card);
+  border-radius: 18px 18px 0 0;
+  padding: 18px 16px calc(16px + var(--safe-bottom));
+  animation: sheetUp 0.2s ease;
+}
+.sheet h3 { margin: 0 0 3px; font-size: 16px; }
+.sheet-sub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-bottom: 13px;
+  word-break: break-word;
+  line-height: 1.5;
+}
+.sheet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sheet-grid button {
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-grid button.on {
+  background: #fff1e6;
+  border-color: #ffd2a8;
+  color: #c96a00;
+  font-weight: 600;
+}
+.sheet-list button {
+  width: 100%;
+  height: 46px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.sheet-list button svg { width: 17px; height: 17px; }
+.sheet-list button.danger {
+  color: var(--danger);
+  border-color: #ffd1ce;
+  background: #fff5f4;
+}
+.sheet-cancel {
+  width: 100%;
+  height: 44px;
+  margin-top: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+@keyframes sheetFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheetUp { from { transform: translateY(18px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 
 /* Empty state */
 .empty-state {
@@ -1952,6 +2071,11 @@ body {
   <!-- Toast -->
   <div id="toast" class="toast"></div>
 
+  <!-- 行内操作：隐藏日期选择器与底部面板 -->
+  <input type="date" id="ia-date" aria-hidden="true" tabindex="-1"
+         style="position:fixed;left:50%;top:45%;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0">
+  <div id="sheet-root"></div>
+
   <!-- Modal for section/business edit -->
   <div id="modal" class="modal hidden">
     <div class="modal-backdrop"></div>
@@ -2345,10 +2469,7 @@ function logCardHTML(log, showActions, draggable) {
   const isPlan = log.status === 'plan';
   const notes = log.notes ? `<div class="log-notes">${escapeHtml(log.notes)}</div>` : '';
   const todosHtml = (log.todos && log.todos.length) ? renderTodoDisplay(log) : '';
-  const actions = showActions ? `<div class="log-actions">
-    <button class="log-btn" onclick="editLog('${log.id}')">编辑</button>
-    <button class="log-btn danger" onclick="deleteLog('${log.id}')">删除</button>
-  </div>` : '';
+  const actions = showActions ? iaBar(log) : '';
   const badge = isPlan ? '<span class="plan-badge">计划</span>' : '';
   const bucketTag = (isPlan && log.planBucket) ? `<span class="plan-bucket-tag">${BUCKET_LABELS[log.planBucket]}</span>` : '';
   const dragCls = draggable ? ' plan-drag-item' : '';
@@ -2359,7 +2480,7 @@ function logCardHTML(log, showActions, draggable) {
     ${dragHandle}
     <div class="log-header">
       <div class="log-task">${badge}${escapeHtml(log.task)}</div>
-      <div class="log-duration">${Utils.durationToHours(log.duration)}h</div>
+      <div class="log-duration" onclick="quickDuration('${log.id}')" title="点击修改耗时">${Utils.durationToHours(log.duration)}h</div>
     </div>
     <div class="log-meta">
       <span class="log-section-tag" style="background:${color}">${escapeHtml(Utils.getSectionName(log.sectionId))} · ${escapeHtml(Utils.getBusinessName(log.sectionId,log.businessId))}</span>
@@ -3121,6 +3242,151 @@ function deleteSection(id) {
   toast('已删除');
 }
 function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+// ============= 卡片行内快捷操作 =============
+const IA_ICON = {
+  done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 6.5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3.5v4M15.5 3.5v4"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></svg>',
+  top: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14M12 19V9M7.5 13.5 12 9l4.5 4.5"/></svg>',
+  bottom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19h14M12 5v10M7.5 10.5 12 15l4.5-4.5"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9.5 7V5h5v2M7 7l1 12h8l1-12"/></svg>'
+};
+
+function iaBar(log) {
+  const isPlan = log.status === 'plan';
+  return `<div class="ia-bar">
+    ${isPlan ? `<button class="ia-btn primary" onclick="quickComplete('${log.id}')">${IA_ICON.done}<span>完成</span></button>` : ''}
+    <button class="ia-btn" onclick="quickReschedule('${log.id}')" title="调整日期">${IA_ICON.cal}<span>改期</span></button>
+    <button class="ia-btn" onclick="editLog('${log.id}')" title="编辑">${IA_ICON.edit}<span>编辑</span></button>
+    <button class="ia-btn icon" onclick="quickMenu('${log.id}')" title="更多">${IA_ICON.more}</button>
+  </div>`;
+}
+
+function iaFind(id) { return Store.getLogs().find(l => l.id === id); }
+
+function rerenderCurrent() {
+  if (State.currentView === 'today') renderToday();
+  else if (State.currentView === 'calendar') renderCalendar();
+  else if (State.currentView === 'memo') renderMemo();
+}
+
+function quickComplete(id) {
+  const log = iaFind(id);
+  if (!log) return;
+  const today = Utils.todayStr();
+  const patch = { status: 'done' };
+  let moved = false;
+  // 未来计划提前做完，记到今天，否则今天统计不到这份工时
+  if (log.date && log.date > today) { patch.date = today; moved = true; }
+  Store.updateLog(id, patch);
+  toast(moved ? '已完成，记为今天' : '已完成');
+  rerenderCurrent();
+}
+
+function quickReschedule(id) {
+  const log = iaFind(id);
+  if (!log) return;
+  const inp = document.getElementById('ia-date');
+  inp.value = log.date || State.selectedDate || Utils.todayStr();
+  inp.onchange = () => {
+    const v = inp.value;
+    inp.onchange = null;
+    if (!v) return;
+    Store.updateLog(id, { date: v });
+    toast('已改到 ' + Utils.formatDate(v));
+    rerenderCurrent();
+  };
+  try {
+    inp.showPicker();
+  } catch (e) {
+    inp.focus();
+    inp.click();
+  }
+}
+
+function quickDuration(id) {
+  const log = iaFind(id);
+  if (!log) return;
+  const cur = Number(Utils.durationToHours(log.duration));
+  const opts = [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 6, 8, 10, 12];
+  openSheet(`
+    <h3>耗时</h3>
+    <div class="sheet-sub">${escapeHtml(log.task)}</div>
+    <div class="sheet-grid">
+      ${opts.map(h => `<button data-hours="${h}" class="${h === cur ? 'on' : ''}">${h}h</button>`).join('')}
+    </div>`, sheet => {
+    sheet.querySelectorAll('[data-hours]').forEach(b => {
+      b.onclick = () => {
+        const h = parseFloat(b.dataset.hours);
+        Store.updateLog(id, { duration: Math.round(h * 2) });
+        closeSheet();
+        toast('耗时改为 ' + h + 'h');
+        rerenderCurrent();
+      };
+    });
+  });
+}
+
+function quickMenu(id) {
+  const log = iaFind(id);
+  if (!log) return;
+  const isPlan = log.status === 'plan';
+  const canOrder = isPlan && log.date === State.selectedDate;
+  openSheet(`
+    <h3>更多操作</h3>
+    <div class="sheet-sub">${escapeHtml(log.task)}</div>
+    <div class="sheet-list">
+      ${canOrder ? `<button data-act="top">${IA_ICON.top}<span>置顶</span></button>
+      <button data-act="bottom">${IA_ICON.bottom}<span>置底</span></button>` : ''}
+      <button data-act="edit">${IA_ICON.edit}<span>编辑全部信息</span></button>
+      <button class="danger" data-act="del">${IA_ICON.trash}<span>删除</span></button>
+    </div>`, sheet => {
+    sheet.querySelectorAll('[data-act]').forEach(b => {
+      b.onclick = () => {
+        const act = b.dataset.act;
+        closeSheet();
+        if (act === 'top') movePlanTo(id, 'top');
+        else if (act === 'bottom') movePlanTo(id, 'bottom');
+        else if (act === 'edit') editLog(id);
+        else if (act === 'del') deleteLog(id);
+      };
+    });
+  });
+}
+
+// 置顶/置底：只重排当天这批计划，其他日期不受影响
+function movePlanTo(id, pos) {
+  const logs = Store.getLogs();
+  const list = sortPlans(logs.filter(l => l.status === 'plan' && l.date === State.selectedDate));
+  const idx = list.findIndex(l => l.id === id);
+  if (idx < 0) return;
+  const [item] = list.splice(idx, 1);
+  if (pos === 'top') list.unshift(item); else list.push(item);
+  list.forEach((l, i) => {
+    const target = logs.find(x => x.id === l.id);
+    if (target) target.sortOrder = i;
+  });
+  Store.saveLogs(logs);
+  toast(pos === 'top' ? '已置顶' : '已置底');
+  rerenderCurrent();
+}
+
+function openSheet(inner, bind) {
+  const root = document.getElementById('sheet-root');
+  if (!root) return;
+  root.innerHTML = `<div class="sheet-mask"><div class="sheet">${inner}<button class="sheet-cancel">取消</button></div></div>`;
+  const mask = root.firstElementChild;
+  mask.addEventListener('click', e => { if (e.target === mask) closeSheet(); });
+  mask.querySelector('.sheet-cancel').onclick = closeSheet;
+  if (bind) bind(mask.querySelector('.sheet'));
+}
+
+function closeSheet() {
+  const root = document.getElementById('sheet-root');
+  if (root) root.innerHTML = '';
+}
 
 // ============= Log CRUD =============
 function editLog(id) { openForm(id); }
